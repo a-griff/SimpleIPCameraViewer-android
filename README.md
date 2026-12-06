@@ -23,3 +23,7 @@ cd build-it-yourself
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk` inside `build-it-yourself/`.
+
+## WORRIED ABOUT SPYWARE/VIRUSES?
+
+Full source code is provided in the [build-it-yourself](build-it-yourself/). You can verify the cleanliness yourself.
