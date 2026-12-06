@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.SIPCV.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/startup_background</item>
+    </style>
+    <style name="Theme.SIPCV" parent="Theme.SIPCV.Base" />
+</resources>
