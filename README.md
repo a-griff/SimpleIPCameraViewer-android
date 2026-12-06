@@ -8,6 +8,11 @@ SIPCV is an Android app for viewing IP cameras. It supports RTSP streams, ONVIF 
 
 [Download sipcv_v1.apk](https://github.com/a-griff/SimpleIPCameraViewer-android/raw/refs/heads/main/sipcv_v1.apk) and open it on your Android device to install SIPCV 1.0.
 
+SIPCV is distributed here on GitHub. If Android asks, tap **Settings** and enable **Allow from this source** for the browser or file manager you used to open the APK. Then return to the installer and tap **Install**.
+
+If Android blocks the installation because the developer is unverified, follow [Google’s instructions for enabling the required setting in Developer options](https://support.google.com/android/answer/17588095).
+
+
 ## Build it yourself
 
 Open [`build-it-yourself/`](build-it-yourself/) in Android Studio, or build from a local clone.
