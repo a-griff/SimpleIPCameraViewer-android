@@ -1,6 +1,7 @@
 # SIPCV — Simple IP Camera Viewer
-
+<p align="center">
 <img src="build-it-yourself/app/src/main/res/drawable-nodpi/sipcv_logo.png" alt="SIPCV logo" width="300" height="300">
+</p>
 
 SIPCV is an Android app for viewing IP cameras. It supports RTSP streams, ONVIF cameras, and organizing cameras into groups.
 
