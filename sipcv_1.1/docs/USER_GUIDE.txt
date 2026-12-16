@@ -1,0 +1,228 @@
+SIPCV 1.1
+User guide
+
+0. INSTALL OR UPGRADE
+
+Download sipcv_v1.1.apk from the sipcv_1.1 folder and open it on the
+phone. If Android asks, allow installs from the browser or
+file manager you used. SIPCV needs Android 8.0 or newer.
+
+Upgrading from 1.0: version 1.1 is signed with a different key, so
+Android cannot install it over 1.0 ("App not installed"). Keep your
+sipcv.txt, uninstall SIPCV 1.0, install 1.1, and import sipcv.txt
+again. Uninstalling removes the saved cameras and logins.
+
+1. OPEN SIPCV
+
+Open Simple IP Camera Viewer from the Android launcher. The logo and
+Starting… message appear while the saved configuration loads. On the
+main screen, cameras are grouped under location buttons, with
+unassigned cameras first under No location. All locations start
+collapsed. Tap a location to show its cameras; the button is
+highlighted while it is open. Tap it again to hide them. Tap a camera
+button to open its viewer. The camera name appears above the
+configured IP address or hostname, in two columns.
+
+Tap ADD/EDIT to manage cameras and locations, import a camera list,
+or scan a camera QR code. Help explains the import format. Quit on the main screen closes SIPCV and removes
+it from Android Recents.
+
+2. ADD A CAMERA MANUALLY
+
+1. Open ADD/EDIT and tap Add camera. To start with a particular location
+   selected, open Options next to that location and tap Add camera there.
+2. Enter a name or leave it blank to use the camera's IP address or
+   hostname. Choose a Location or leave it at No location.
+3. Choose RTSP, ONVIF, or HTML. Enter the address described below.
+4. Enter the camera's username and password if required. Use the
+   streaming account for RTSP and ONVIF when your camera has separate
+   web and streaming accounts. The password is visible in the editor.
+   Scroll down if the keyboard covers part of the form.
+5. Tap Save. Tap Main Menu to return to the camera buttons.
+
+RTSP
+  Enter the full stream URL, including the stream path when required.
+  The example below uses a private IP address. Substitute your camera's
+  IP, port, and actual stream path.
+
+    rtsp://192.168.1.21:554/ch0
+
+ONVIF
+  Enable ONVIF on the camera first. Enter its IP address with the ONVIF
+  service port if needed. SIPCV uses /onvif/device_service when given
+  a bare address. You can enter a full service URL if necessary. The
+  ONVIF port is the camera's device service port. Its RTSP stream may
+  use a different port supplied by the camera.
+
+    192.168.1.20:8899
+    http://192.168.1.20:8899/onvif/device_service
+
+HTML
+  Enter the full HTTP or HTTPS URL for the camera page. Plain HTTP
+  requires a local numeric IP address. HTTPS requires a certificate
+  trusted by Android. Whether video plays inside the page depends on
+  the camera's web interface and Android WebView.
+
+    http://192.168.1.23/
+
+3. IMPORT CAMERAS FROM sipcv.txt
+
+1. Create a plain-text UTF-8 file named sipcv.txt with one camera per
+   line. Save or copy it to the phone's Download folder, shown as
+   Downloads in Android's file picker.
+2. Open ADD/EDIT and tap Import sipcv.txt.
+3. Open Downloads in the picker and tap the file. You can also select
+   the file from another folder.
+4. Check the import result. If SIPCV reports a line number, correct that
+   line and select the file again. SIPCV validates the file before it
+   saves changes to the camera list.
+
+File format
+
+  TYPE,NAME,URL[:PORT][,USER[:PASS]][|LOCATION]
+
+Brackets indicate OPTIONAL parameters. Do not type the brackets.
+The port goes in the URL, before any stream path. Keep the comma for
+the name field. An empty name field uses the IP address or hostname.
+TYPE is ONVIF or RTSP. Add HTML cameras manually. Blank lines and
+lines beginning with # are ignored.
+
+You can supply ,USER for a username alone, ,USER:PASS for both, or
+,:PASS for a password alone. Leave the whole field out when you do
+not have credentials to import. The pipe separates the location from
+the camera entry. Put the login after the URL, not inside it:
+rtsp://user:pass@192.168.1.21/ch0 is rejected in a file import. If a
+credential contains a literal pipe, enter that credential in the
+camera editor. The first colon in the credentials
+field separates the username from the password.
+
+Examples with fictional camera addresses and a placeholder password
+
+  ONVIF,Garage,192.168.1.20:8899,viewer:EXAMPLE|Downstairs
+  RTSP,Front Door,rtsp://192.168.1.21:554/ch0|Outside
+  RTSP,Hall,rtsp://192.168.1.22/ch0,viewer
+  ONVIF,,192.168.1.24
+
+SIPCV creates any new locations used by imported cameras. Entries
+without a location appear in the unassigned group. When an entry
+matches an existing camera by its type and stored URL, a supplied name
+or login updates that camera. Its current location and any credentials
+omitted from the import are preserved. If a file repeats the same
+type and URL, SIPCV uses the first line. Adding a camera manually makes
+a new entry, even if you already saved that same URL.
+
+After a successful import, delete the source file from your phone if
+it contains passwords. SIPCV keeps the imported credentials in
+encrypted storage. Changes made in the app update its private copy of
+sipcv.txt. To apply changes from your original file, import it again.
+To remove an existing camera, delete it in the app.
+
+Scan a QR code
+
+Open ADD/EDIT and tap Scan QR, then point the phone at the code. The
+first time, allow SIPCV to use the camera. A QR code can hold:
+
+- One or more lines in the sipcv.txt format above, for example
+    RTSP,Front Door,rtsp://192.168.1.21:554/ch0,viewer:EXAMPLE|Outside
+- Just a camera address, such as rtsp://192.168.1.21:554/ch0. This
+  adds an RTSP camera named after its IP address, with no location.
+  An http:// or https:// address containing "onvif" adds an ONVIF
+  camera. A login written in the address (rtsp://user:pass@...) is
+  moved into encrypted storage.
+
+Scanned entries follow the same rules as a file import. To make a QR
+code on a computer, save the lines in a text file and run, for example,
+qrencode -o cameras.png < cameras.txt. A QR code that contains
+passwords exposes them to anyone who can see or photograph it.
+
+4. VIEW A CAMERA
+
+Choose a camera from the main screen. RTSP opens the stream right away.
+For ONVIF cameras with several profiles, tap Choose a media profile and
+select the main stream or substream. SIPCV selects the profile
+automatically when the camera offers only one. The substream usually
+uses less bandwidth. The main stream can take longer to send a usable
+first frame. Once RTSP connects, SIPCV can wait up to two minutes for
+the first frame before the attempt is treated as failed.
+
+Rotate the phone to change the viewer orientation. Close returns to
+the screen you opened the camera from. Main Menu goes directly to the
+two-column camera list.
+
+Pan, tilt, and zoom (PTZ)
+
+If the camera can pan, tilt, or zoom, arrow buttons appear in the
+lower-right corner shortly after the viewer opens. Hold an arrow to
+move the camera and release it to stop. Hold + or − to zoom on cameras
+that support zoom. Hide PTZ, in the lower-left corner, hides the
+buttons so they do not cover the picture. Tap PTZ to show them again.
+
+PTZ uses the camera's ONVIF service, so ONVIF must be enabled on the
+camera. ONVIF cameras use the configured address. For RTSP cameras,
+SIPCV looks for ONVIF at the same IP address, using the camera's
+saved username and password. It asks the camera with ONVIF discovery
+first, then tries the common ONVIF ports 80, 8899, 8000, 8080, and 2020.
+SIPCV remembers where it found each camera's controls. If the buttons
+do not appear for a camera that has PTZ, check that ONVIF is enabled
+and that the ONVIF login matches the RTSP login. Cameras without PTZ
+show no buttons.
+
+5. MANAGE OR DELETE CAMERAS
+
+- Add location creates a named group. Tap a location heading in
+  ADD/EDIT to expand or collapse its cameras.
+- To change a camera, open its Options menu and tap Edit or move camera.
+  Change its settings or pick a different location. Choose No location
+  to move it back to the unassigned group.
+- To remove one camera, choose Options, Delete camera, and confirm.
+- To remove a whole group, choose the location's Options, Delete
+  location, and confirm. The location and all its cameras are removed.
+- For multiple cameras, tap Mass delete on the right side of ADD/EDIT.
+  Check the cameras to remove, tap Delete selected, and confirm the
+  count. Only checked cameras are removed. Their locations are kept.
+
+6. TROUBLESHOOT CAMERA CONNECTIONS
+
+Enter a valid RTSP address
+  The address contains something a URL cannot, most often a space that
+  the phone keyboard inserted after a dot or slash. Check the whole
+  address, or paste it in. A login in the address belongs in the
+  Username and Password fields instead.
+
+Import reports "Put credentials after the URL"
+  The line has a login inside the URL (user:pass@). Remove it from the
+  URL and keep it in the credentials field after the URL, for example
+    RTSP,Kitchen,rtsp://192.168.1.21:554/ch0,viewer:EXAMPLE|Inside
+
+PTZ buttons do not appear
+  The camera has no ONVIF PTZ, ONVIF is disabled, or the ONVIF login
+  differs from the saved login. For an RTSP camera on an unusual ONVIF
+  port, add it as an ONVIF camera with that port instead.
+
+RTSP playback fails
+  Make sure the phone can reach the camera over Wi-Fi or a routed
+  network. Check the RTSP port and exact stream path. Check whether the
+  camera has a separate streaming login. On Thingino cameras, the web
+  login can differ from the RTSP/ONVIF account. Use the credentials
+  configured for streaming on that camera.
+
+ONVIF cannot find profiles
+  Check the device service address and ONVIF port. Make sure ONVIF is
+  enabled and the phone is on a network that can reach the camera.
+  Verify the streaming account and camera clock if authentication
+  fails. HTTPS cameras need a certificate trusted by Android.
+
+A main stream connects but the screen stays black
+  Give the camera time to send a first frame. If the camera offers a
+  substream, try that profile to see if the connection and credentials
+  work. SIPCV's ONVIF viewer can try software decoding over TCP and
+  then try UDP if playback fails.
+
+A WebView page will not open
+  Check the exact HTTP or HTTPS address and the camera's network
+  connection. For plain HTTP, use the camera's numeric local address.
+  If HTTPS fails with an untrusted certificate, check the certificate
+  used by the camera.
+
+When reporting a problem, share the app's exact error and the camera
+type. Leave passwords and URLs containing credentials out of reports.

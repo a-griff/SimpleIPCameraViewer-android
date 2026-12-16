@@ -1,0 +1,187 @@
+SIPCV 1.1
+Build and installation guide
+
+1. PREPARE THE BUILD MACHINE
+
+A ready-to-install APK, sipcv_v1.1.apk, is in the sipcv_1.1 folder.
+Build it yourself if you want to check or change the source. The
+Android project is in sipcv_1.1/source.
+
+Use JDK 21 and an Android SDK installation with these packages.
+
+  platforms;android-36
+  build-tools;35.0.0
+  platform-tools
+
+Platform Tools includes adb, which is used to install the APK and check
+device connectivity. Android SDK Command-line Tools is needed if you
+use sdkmanager to install SDK packages. You can also install the SDK
+packages from Android Studio's SDK Manager. A separate Gradle
+installation is unnecessary because the repository includes the
+Gradle Wrapper and its JAR.
+
+Clone or download the repository. Run every build command from its
+source folder, which contains gradlew, build.gradle.kts,
+settings.gradle.kts, app/, and gradle/wrapper/. Keep these together.
+
+2. SET THE JDK AND SDK PATHS
+
+On Linux or macOS, run the following. Replace the paths with the
+location of your checkout, your JDK 21, and your Android SDK.
+
+  cd /path/to/SIPCV/sipcv_1.1/source
+  export JAVA_HOME=/path/to/jdk-21
+  export ANDROID_HOME="$HOME/Android/Sdk"
+  "$JAVA_HOME/bin/java" -version
+
+JAVA_HOME should point to the JDK directory that contains bin/java.
+ANDROID_HOME should point to the SDK directory that contains platforms
+and platform-tools. If ANDROID_SDK_ROOT is also set, make sure it points
+to the same SDK as ANDROID_HOME.
+
+If SDK packages are missing and Command-line Tools is installed under
+cmdline-tools/latest, run the following with the variables set above.
+
+  "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+  "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+      "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+
+Review the SDK license prompts. Google requires them to be accepted
+once per SDK before it allows the packages to download. Android
+Studio's setup wizard shows the same prompts. sdkmanager needs JDK 17
+or newer, so run it with JAVA_HOME set as above. If your SDK directory
+is read-only, install the packages into a directory you own, such as
+$HOME/Android/Sdk, with --sdk_root=$HOME/Android/Sdk. If your Command-line
+Tools directory has a version number instead of latest, adjust the
+sdkmanager path.
+
+Gradle finds the SDK through ANDROID_HOME. You can instead create
+source/local.properties containing sdk.dir=/path/to/Android/Sdk. That
+file is specific to your machine and is excluded from Git.
+
+On Windows, set JAVA_HOME and ANDROID_HOME to the matching directories.
+Run gradlew.bat assembleDebug from the source folder.
+
+3. BUILD THE DEBUG APK
+
+From the source folder on Linux or macOS, run the wrapper.
+
+  ./gradlew assembleDebug
+
+The first build may take several minutes. The wrapper downloads Gradle
+8.13 and verifies it, then Gradle downloads the project's dependencies.
+The build machine needs network access to the Gradle distribution and
+the repositories configured in settings.gradle.kts. A successful build
+prints BUILD SUCCESSFUL and writes this file.
+
+  app/build/outputs/apk/debug/app-debug.apk
+
+Gradle names it app-debug.apk because the module is app and the variant
+is debug. Android reads version 1.1 from the APK metadata. To keep a
+version-named copy in the sipcv_1.1 folder, as published, run this
+after the build.
+
+  cp app/build/outputs/apk/debug/app-debug.apk ../sipcv_v1.1.apk
+
+The APK is debug-signed. Gradle creates a debug signing key on the
+first build, in debug.keystore under ~/.android or ~/.config/.android.
+Android installs an update over an existing app only when both are
+signed with the same key. Back up that keystore if you plan to keep
+updating your own builds. An APK you build yourself cannot update the
+published sipcv_v1.1.apk in place, or the other way round, because the
+keys differ. Uninstall first, which removes the saved cameras, then
+import sipcv.txt again.
+
+4. INSTALL OR UPDATE ON A PHONE
+
+The phone needs Android 8.0 or newer. Enable USB debugging in Developer
+options, connect the phone with a USB data cable, and unlock it. Accept
+the USB debugging authorization prompt if Android shows one.
+
+  "$ANDROID_HOME/platform-tools/adb" devices
+  "$ANDROID_HOME/platform-tools/adb" -d install -r \
+      app/build/outputs/apk/debug/app-debug.apk
+
+The phone should appear as device in the first command. The -d before
+install selects the USB device. The -r requests an in-place update and
+keeps the app's stored camera settings when the package and signing key
+match. To install the published or renamed copy, use ../sipcv_v1.1.apk in
+place of the Gradle output path.
+
+To rebuild and install together, paste this entire block after
+replacing the paths.
+
+  (
+      cd /path/to/SIPCV/sipcv_1.1/source || exit 1
+      export JAVA_HOME=/path/to/jdk-21
+      export ANDROID_HOME="$HOME/Android/Sdk"
+      ./gradlew assembleDebug &&
+          "$ANDROID_HOME/platform-tools/adb" -d install -r \
+              app/build/outputs/apk/debug/app-debug.apk
+  )
+
+5. TROUBLESHOOT BUILD OR INSTALL ERRORS
+
+Invalid JAVA_HOME or SDK location
+  Verify the directories and run the build from the regular host shell
+  if a jailed shell cannot see the JDK or SDK. Install API 36 and Build
+  Tools 35.0.0 if the SDK directory exists but those packages are absent.
+
+Permission denied when running gradlew
+  Run chmod +x gradlew and retry. Keep gradle/wrapper/gradle-wrapper.jar
+  and gradle/wrapper/gradle-wrapper.properties in the checkout.
+
+Gradle distribution checksum fails
+  Use the wrapper files from the project and compare the expected
+  checksum with Gradle's official checksum for gradle-8.13-bin.zip.
+  Keep checksum verification enabled.
+
+Native libraries could not be stripped
+  If the build reports BUILD SUCCESSFUL, the APK was created. The warning
+  means those libraries were packaged with their existing symbols.
+
+ADB lists no devices
+  A phone connected for file transfer is not enough. Enable Developer
+  options (tap Build number seven times in About phone), turn on USB
+  debugging, then reconnect the cable and accept the prompt on the
+  phone. Switching the USB mode in the notification can make the prompt
+  appear. If ADB is run inside a container or sandbox, it may not see
+  USB devices at all. Run it from a regular host terminal.
+
+ADB reports unauthorized, offline, or insufficient permissions
+  Unlock the phone and check the debugging prompt. Restart the ADB server
+  and check the connection again.
+
+    "$ANDROID_HOME/platform-tools/adb" kill-server
+    "$ANDROID_HOME/platform-tools/adb" devices
+
+  On Linux, a persistent USB permission error can require a udev rule
+  for the phone. With Android 11 or newer, wireless debugging is also
+  available if the phone and the computer are on the same network.
+  Under Wireless debugging on the phone, use Pair device with pairing
+  code. Use that dialog's address with adb pair. Use the address on the
+  main Wireless debugging screen with adb connect and adb -s.
+
+    "$ANDROID_HOME/platform-tools/adb" pair PAIR_IP:PAIR_PORT
+    "$ANDROID_HOME/platform-tools/adb" connect DEVICE_IP:DEVICE_PORT
+    "$ANDROID_HOME/platform-tools/adb" -s DEVICE_IP:DEVICE_PORT install -r \
+        app/build/outputs/apk/debug/app-debug.apk
+
+  Substitute the addresses shown on the phone. Pairing and connection
+  often use different ports.
+
+ADB reports INSTALL_FAILED_UPDATE_INCOMPATIBLE
+  The installed app and the APK have different signing keys. SIPCV 1.0
+  and 1.1 are signed with different keys, so 1.0 must be uninstalled
+  before 1.1 is installed. Rebuild with the key used for the installed
+  app if the camera data must be preserved. Uninstalling the app
+  removes its private settings and saved credentials. Keep your
+  sipcv.txt so you can import the cameras again.
+
+    "$ANDROID_HOME/platform-tools/adb" uninstall org.sipcv.app
+
+ADB reports INSTALL_FAILED_VERSION_DOWNGRADE
+  Check the build code of the installed version. If you intentionally
+  want to replace a newer debuggable build, use adb -d install -r -d
+  followed by the APK path. The install-level -d permits a downgrade
+  of a debuggable APK.

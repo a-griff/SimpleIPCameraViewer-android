@@ -1,0 +1,36 @@
+SIPCV CHANGELOG
+
+1.1 (2026-12-16) | Android build code 2
+
+New
+- Pan, tilt, and zoom (PTZ). Cameras with ONVIF PTZ show arrow buttons,
+  and + and − buttons when they can zoom. Hold to move, release to
+  stop. Hide PTZ and PTZ show and hide the buttons.
+- PTZ for RTSP cameras. SIPCV looks for the camera's ONVIF service at
+  the same IP address with WS-Discovery, then on ports 80, 8899, 8000,
+  8080, and 2020, using the saved login. The address it finds is
+  remembered for each camera.
+- Collapsible main menu. Each location, including No location, is a
+  button that shows or hides its cameras. An open location's button is
+  highlighted. All locations start collapsed when SIPCV opens.
+- Scan QR in ADD/EDIT. A QR code can hold sipcv.txt lines or a bare
+  camera address (rtsp://..., or an http(s) ONVIF URL). Scanning uses
+  ZXing Android Embedded 4.3.0 and needs the camera permission, which
+  Android requests on first use.
+
+Changed
+- Version 1.1 is signed with a different key from 1.0. Uninstall 1.0
+  before installing 1.1, then import sipcv.txt again.
+- Repository layout: the APK is in the top folder, the Android project
+  in source/, and the documentation in docs/.
+- Build guide: instructions no longer refer to a specific machine. It
+  now covers SDK licences, read-only SDK folders, signing keys, and ADB
+  not seeing a phone.
+- User guide: new install and upgrade section, and troubleshooting for
+  "Enter a valid RTSP address", "Put credentials after the URL", and
+  missing PTZ buttons.
+
+1.0 | Android build code 1
+
+- First release. RTSP, ONVIF, and HTML cameras, locations, sipcv.txt
+  import, mass delete, and encrypted camera credentials.

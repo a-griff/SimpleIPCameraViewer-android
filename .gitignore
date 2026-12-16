@@ -1,0 +1,11 @@
+# Build output and machine-specific files
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
+*.iml
+# Never publish a personal camera list or signing keys
+sipcv.txt
+*.keystore
+*.jks
