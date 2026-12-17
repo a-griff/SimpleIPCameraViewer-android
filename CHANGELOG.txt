@@ -1,5 +1,41 @@
 SIPCV CHANGELOG
 
+1.2 (2026-12-16) | Android build code 3
+
+New
+- Live video, on by default. LibVLC shows each frame as it arrives and
+  drops late frames. If the picture falls behind real time by more than
+  the set limit (5 seconds by default), the viewer reconnects and shows
+  "Catching up to live video…". If it keeps falling behind, a message
+  suggests lowering the camera's bitrate or using its substream.
+- Screenshot button at the top centre of the RTSP and ONVIF viewers.
+  Saves a JPEG named <LOC>-<camera>_YYYYMMDD_HHMMSS.jpg, in the phone's
+  Download folder by default.
+- Settings page. The main menu row now has ADD/EDIT at the left, Help
+  in the middle, and Settings at the far right. Settings: Keep video
+  live, catch-up limit, video buffer size, and screenshot location
+  (Main storage or SD card; Download, Pictures, or DCIM; optional
+  subfolder; or any folder from Android's picker).
+
+Changed
+- PTZ: tap moves one step, hold moves smoothly until released. Thingino
+  cameras step in field-of-view units, which they carry out reliably.
+- Video buffer is 500 ms by default (LibVLC default was 1000 ms).
+- 1.2 is signed with the same key as 1.1 and installs over it.
+
+Screenshot details
+- Saved as <LOC>-<camera>_YYYYMMDD_HHMMSS.jpg (<camera>_... with no
+  location).
+- Holds only the video area, at the stream's resolution and shape,
+  without black bars, in either phone orientation.
+- No embedded ICC colour profile. Android adds one to every JPEG, and
+  some desktop viewers (Geeqie) could crash on it.
+- The JPEG is encoded in memory first and written in one go; a failed
+  save removes the partial file and shows an error.
+- User guide: choosing a save folder, Android's "Can't use this folder"
+  rule, and copying screenshots to a computer (USB File transfer
+  caveat, adb pull).
+
 1.1 (2026-12-16) | Android build code 2
 
 New

@@ -1,0 +1,5 @@
+# Third-party software in SIPCV 1.2
+
+SIPCV uses VideoLAN’s LibVLC for RTSP playback. The Android project builds against `org.videolan.android:libvlc-all:3.6.5`. VideoLAN publishes the Android bindings under the GNU Lesser General Public License, version 2.1. The native library also incorporates components under their own license terms. [Maven artifact metadata](https://repo.maven.apache.org/maven2/org/videolan/android/libvlc-all/3.6.5/libvlc-all-3.6.5.pom) · [LGPL 2.1 text](LGPL-2.1.txt)
+
+VideoLAN’s release tag includes the Android build scripts and pins the JNI bindings. The bindings’ build scripts in turn pin the VLC engine revision and apply the Android patches. [LibVLC 3.6.5 release tree](https://github.com/videolan/vlc-android/tree/libvlc-3.6.5) · [JNI source and build instructions](https://code.videolan.org/videolan/libvlcjni/-/tree/965e8648717076654f463ae64ee1d008d7ff282d) · [VLC engine source](https://code.videolan.org/videolan/vlc/-/tree/c9dde25a62c4612d71250c4eb845154e0ea9e13e)

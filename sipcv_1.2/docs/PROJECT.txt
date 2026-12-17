@@ -1,0 +1,103 @@
+SIMPLE IP CAMERA VIEWER (SIPCV)
+Project overview | Version 1.2
+
+SIPCV is an Android app for viewing IP cameras from a single camera list.
+It is designed for manual setup and one camera viewer at a time. The main
+screen shows camera buttons in two columns under collapsible location
+buttons. Each camera button shows the camera name and its configured IP
+address or hostname. Cameras without a location appear first.
+
+SUPPORTED CAMERAS
+
+RTSP opens a stream address directly in the full-screen LibVLC viewer.
+ONVIF connects to a manually configured device service, retrieves the
+available media profiles, and opens the chosen profile's RTSP stream in
+the same viewer. HTML opens a camera's HTTP or HTTPS page in an embedded
+WebView. Plain HTTP setup requires a local numeric IP address.
+
+PTZ shows pan, tilt, and zoom buttons in the viewer when
+the camera offers ONVIF PTZ. ONVIF cameras use their configured device
+service. For RTSP cameras, SIPCV finds the ONVIF service at the same
+IP address with WS-Discovery or by trying common ONVIF ports, and uses
+the camera's saved credentials. The found address is remembered per
+camera. Holding a button sends an ONVIF ContinuousMove command and
+releasing it sends Stop.
+
+All main menu locations start collapsed. Tapping a location shows its
+cameras and highlights its button.
+
+ADD/EDIT provides camera and location management, text import, QR code
+scanning (sipcv.txt lines or a bare camera URL), and mass
+deletion. Deleting a location also deletes its cameras. Mass delete
+removes the checked cameras and preserves their locations. The viewer
+resizes when the phone rotates. Closing it releases the video player or
+WebView. Quit closes the app and removes its task from Android Recents.
+
+CONFIGURATION AND CREDENTIALS
+
+SIPCV stores camera and location settings in an app-private sipcv.txt.
+It can migrate settings from earlier versions that used cameras.cfg.
+The import command reads a user-supplied text file and records the
+result in the private configuration. Later changes made in the app are
+saved to the private copy.
+
+Camera credentials are encrypted with an AES key held in Android
+Keystore and stored separately from the camera text file. A user-
+supplied import file can contain plain-text credentials until its owner
+deletes that file. Avoid adding a personal sipcv.txt to the source
+repository or sharing it with other people.
+
+IMPLEMENTATION
+
+- Kotlin, Jetpack Compose, and Material 3 for the Android interface.
+- LibVLC 3.6.5 for RTSP playback.
+- ZXing Android Embedded 4.3.0 for QR scanning. It adds the camera
+  permission, which Android requests the first time Scan QR is used.
+- Manually configured ONVIF device and media services for profile setup,
+  and the ONVIF PTZ service for camera movement. ONVIF requests are
+  built and parsed in the app, without an ONVIF library.
+- Gradle Wrapper 8.13 and Android Gradle Plugin 8.12.2.
+- Android API 36 for compile and target SDK. Android 8.0 (API 26) is the
+  minimum Android version.
+- Package ID org.sipcv.app. Display version 1.2. Android build code 3.
+
+SIPCV_1.2 FOLDER
+
+- sipcv_v1.2.apk: the ready-to-install app.
+- source/: the Android Studio and Gradle project. The Kotlin source is
+  in source/app/src/main/java/org/sipcv/app.
+- docs/: this overview, BUILD.txt, USER_GUIDE.txt, CHANGELOG.txt, and full-size app
+  artwork in docs/images. The artwork used by the app is bundled in
+  source/app/src/main/res.
+
+The project expects the Android SDK and a JDK on the build machine.
+Gradle fetches the build, playback, and QR scanning dependencies.
+
+WHAT'S NEW IN 1.2
+
+- Live video: late frames are dropped, and the viewer reconnects when
+  the picture falls behind real time (on by default).
+- Screenshot button in the viewer; JPEGs saved to Download by default.
+  Settings can save to Main storage or an SD card, in Download, Pictures,
+  or DCIM with an optional subfolder (MediaStore, no permission needed),
+  or to any folder picked with Android's folder picker. The picker cannot
+  use the top of a storage or Download itself on Android 11 and newer.
+  The frame is copied from the video surface with PixelCopy, cropped to
+  the video's area, at the stream's resolution, and written without an
+  ICC profile.
+- Settings page on the main menu (ADD/EDIT left, Help centre, Settings
+  right) for live video, buffer size, and the screenshot folder.
+- PTZ: tap for one step, hold for a smooth move.
+- Upgrades in place over 1.1.
+
+WHAT'S NEW IN 1.1
+
+- Pan, tilt, and zoom buttons for cameras with ONVIF PTZ, including
+  cameras added by their RTSP address.
+- Collapsible location buttons on the main menu, all collapsed at start.
+- Scan QR in ADD/EDIT to add cameras from a QR code.
+- Version 1.1 is signed with a different key from 1.0. Uninstall 1.0
+  before installing 1.1, then import your cameras again.
+
+See BUILD.txt to build and install the app and USER_GUIDE.txt to set up
+and view cameras.

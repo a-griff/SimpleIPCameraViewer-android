@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/black" />
+    <item android:width="168dp" android:height="168dp" android:gravity="center">
+        <bitmap android:src="@drawable/sipcv_logo" android:gravity="fill" />
+    </item>
+</layer-list>
